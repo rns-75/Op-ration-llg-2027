@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#090d16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>OPÉRATION LLG 2027 — Maths 3ème Élite</title>
+<style>
+  :root {
+    --bg: #090d16;
+    --surface: #111827;
+    --surface2: #1e293b;
+    --gold: #f59e0b;
+    --gold-light: #fcd34d;
+    --cyan: #06b6d4;
+    --emerald: #10b981;
+    --crimson: #ef4444;
+    --purple: #8b5cf6;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: rgba(255,255,255,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+  .app-shell {
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(circle at top right, rgba(245,158,11,0.08), transparent 45%),
+                radial-gradient(circle at bottom left, rgba(6,182,212,0.08), transparent 45%),
+                var(--bg);
+    position: relative;
+  }
+  /* Header HUD */
+  .hud {
+    padding: 14px 16px;
+    background: rgba(17, 24, 39, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .badge-llg {
+    background: linear-gradient(135deg, #f59e0b, #b45309);
+    color: #090d16;
+    font-weight: 900;
+    font-size: 12px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+    box-shadow: 0 0 15px rgba(245,158,11,0.35);
+  }
+  .brand-title { font-size: 14px; font-weight: 800; letter-spacing: 0.4px; }
+  .brand-sub { font-size: 11px; color: var(--gold-light); }
+  .hud-stats { display: flex; gap: 10px; align-items: center; }
+  .stat-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Main Views */
+  .view { padding: 16px; flex: 1; display: none; flex-direction: column; gap: 14px; padding-bottom: 84px; }
+  .view.active { display: flex; }
+
+  /* Hero Banner */
+  .hero-card {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid rgba(245,158,11,0.3);
+    border-radius: 16px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-card::after {
+    content: "LLG 2027";
+    position: absolute;
+    right: -10px;
+    bottom: -14px;
+    font-size: 48px;
+    font-weight: 900;
+    color: rgba(245,158,11,0.06);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--cyan);
+    margin-bottom: 6px;
+  }
+  .hero-title { font-size: 20px; font-weight: 800; line-height: 1.25; margin-bottom: 8px; }
+  .hero-desc { font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .progress-wrap { margin-top: 14px; }
+  .progress-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+  .progress-bar { height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--gold)); width: 0%; transition: width 0.4s ease; }
+
+  /* Day Cards */
+  .section-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-top: 4px; }
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: transform 0.15s ease, border-color 0.2s;
+  }
+  .day-card:active { transform: scale(0.99); }
+  .day-header { display: flex; justify-content: space-between; align-items: flex-start; }
+  .day-num { font-size: 11px; font-weight: 800; color: var(--gold); text-transform: uppercase; }
+  .day-name { font-size: 16px; font-weight: 800; margin-top: 2px; }
+  .day-time { font-size: 11px; background: rgba(6,182,212,0.12); color: var(--cyan); padding: 3px 8px; border-radius: 6px; font-weight: 700; }
+  .blocks-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .block-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 4px;
+    color: var(--text);
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .block-btn.done { border-color: var(--emerald); background: rgba(16,185,129,0.12); }
+  .block-btn.boss { border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.08); }
+  .block-btn.boss.done { border-color: var(--gold); background: rgba(245,158,11,0.16); }
+  .block-code { font-size: 11px; font-weight: 800; }
+  .block-dur { font-size: 10px; color: var(--muted); }
+
+  /* Arena / Quiz View */
+  .arena-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface);
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .btn-back {
+    background: var(--surface2);
+    border: none;
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .boss-bar-wrap { flex: 1; margin: 0 12px; }
+  .boss-label { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; margin-bottom: 4px; }
+  .boss-hp { height: 7px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
+  .boss-hp-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #f59e0b); transition: width 0.3s; }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .q-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--cyan); font-weight: 700; }
+  .q-text { font-size: 15px; line-height: 1.55; font-weight: 500; }
+  .q-text strong { color: var(--gold-light); }
+  .svg-box {
+    background: #0b1120;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* Options & Input */
+  .options-list { display: flex; flex-direction: column; gap: 9px; }
+  .opt-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.15s;
+  }
+  .opt-btn:hover { border-color: var(--cyan); }
+  .opt-btn.correct { background: rgba(16,185,129,0.18); border-color: var(--emerald); color: #a7f3d0; }
+  .opt-btn.wrong { background: rgba(239,68,68,0.18); border-color: var(--crimson); color: #fecaca; }
+  .opt-letter {
+    width: 24px; height: 24px; border-radius: 6px; background: rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0;
+  }
+
+  /* Math Keypad */
+  .math-input-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .math-display {
+    background: #060911;
+    border: 1px solid var(--cyan);
+    border-radius: 10px;
+    padding: 12px;
+    font-family: "Courier New", monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold-light);
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .keypad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .key-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 11px 0;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .key-btn:active { background: var(--cyan); color: #090d16; }
+  .key-btn.action { background: rgba(245,158,11,0.18); color: var(--gold-light); border-color: rgba(245,158,11,0.35); }
+  .btn-submit {
+    background: linear-gradient(135deg, var(--gold), #d97706);
+    color: #090d16;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  /* Proof / Demo Panel */
+  .proof-box {
+    background: rgba(16,185,129,0.08);
+    border: 1px solid rgba(16,185,129,0.35);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 13px;
+    line-height: 1.55;
+    display: none;
+  }
+  .proof-box.wrong-mode {
+    background: rgba(239,68,68,0.08);
+    border-color: rgba(239,68,68,0.35);
+  }
+  .proof-title { font-weight: 800; font-size: 13px; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .btn-next {
+    background: var(--cyan);
+    color: #090d16;
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    font-weight: 800;
+    font-size: 14px;
+    width: 100%;
+    margin-top: 10px;
+    cursor: pointer;
+  }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 480px;
+    width: 100%;
+    background: rgba(17, 24, 39, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 8px 0;
+    z-index: 60;
+  }
+  .nav-item {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+  }
+  .nav-item.active { color: var(--gold); }
+  .nav-icon { font-size: 18px; }
+
+  /* Fiches & Mistakes */
+  .fiche-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .fiche-card h3 { color: var(--gold-light); font-size: 15px; margin-bottom: 6px; }
+  .fiche-card p, .fiche-card li { font-size: 13px; color: #cbd5e1; line-height: 1.5; }
+  .fiche-card ul { padding-left: 18px; margin-top: 4px; }
+  .formula {
+    background: #0b1120;
+    border-left: 3px solid var(--cyan);
+    padding: 8px 10px;
+    margin: 8px 0;
+    font-family: "Courier New", monospace;
+    font-size: 13px;
+    color: #fff;
+    border-radius: 0 8px 8px 0;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top HUD -->
+  <header class="hud">
+    <div class="brand">
+      <div class="badge-llg">LLG 27</div>
+      <div>
+        <div class="brand-title">OPÉRATION LOUIS-LE-GRAND</div>
+        <div class="brand-sub" id="rank-label">Aspirant Quartier Latin</div>
+      </div>
+    </div>
+    <div class="hud-stats">
+      <div class="stat-pill">🔥 <span id="streak-val">0</span></div>
+      <div class="stat-pill" style="color:var(--gold-light)">⚡ <span id="xp-val">0</span> XP</div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: CAMPAIGN (5 JOURS x 2H) -->
+  <main id="view-home" class="view active">
+    <div class="hero-card">
+      <span class="hero-tag">Protocole Intensif 5 Jours • 2h/Jour</span>
+      <h1 class="hero-title">Objectif Admission Septembre 2027</h1>
+      <p class="hero-desc">4 blocs de 30 min par jour : Fondamentaux, Rigueur déductive, Vitesse calculatoire & Boss d'Olympiade.</p>
+      <div class="progress-wrap">
+        <div class="progress-labels">
+          <span>Préparation globale</span>
+          <span id="global-pct">0% (0/20 blocs)</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="global-bar"></div></div>
+      </div>
+    </div>
+
+    <div class="section-title">Plan de Bataille — 1er Trimestre 3ème</div>
+    <div id="days-container"></div>
+  </main>
+
+  <!-- VIEW 2: COMBAT ARENA -->
+  <section id="view-arena" class="view">
+    <div class="arena-top">
+      <button class="btn-back" onclick="exitArena()">← Carte</button>
+      <div class="boss-bar-wrap">
+        <div class="boss-label">
+          <span id="arena-title">Bloc 1</span>
+          <span id="arena-step">1/3</span>
+        </div>
+        <div class="boss-hp"><div class="boss-hp-fill" id="boss-hp-fill" style="width:100%"></div></div>
+      </div>
+      <div class="stat-pill" style="font-size:11px">⏱ <span id="timer-val">30:00</span></div>
+    </div>
+
+    <div class="question-card">
+      <div class="q-meta">
+        <span id="q-chapter">THALÈS</span>
+        <span id="q-diff">NIVEAU LLG ★☆☆</span>
+      </div>
+      <div class="q-text" id="q-text"></div>
+      <div class="svg-box" id="q-svg" style="display:none"></div>
+
+      <!-- Multiple Choice Container -->
+      <div class="options-list" id="q-options"></div>
+
+      <!-- Keypad Container -->
+      <div class="math-input-wrap" id="q-keypad-wrap" style="display:none">
+        <div class="math-display">
+          <span id="math-screen"></span>
+          <span style="font-size:11px;color:var(--muted)">Réponse exacte</span>
+        </div>
+        <div class="keypad">
+          <button class="key-btn" onclick="pressKey('7')">7</button>
+          <button class="key-btn" onclick="pressKey('8')">8</button>
+          <button class="key-btn" onclick="pressKey('9')">9</button>
+          <button class="key-btn action" onclick="pressKey('/')">/</button>
+          <button class="key-btn action" onclick="backspaceKey()">⌫</button>
+          <button class="key-btn" onclick="pressKey('4')">4</button>
+          <button class="key-btn" onclick="pressKey('5')">5</button>
+          <button class="key-btn" onclick="pressKey('6')">6</button>
+          <button class="key-btn action" onclick="pressKey('√')">√</button>
+          <button class="key-btn action" onclick="pressKey('²')">²</button>
+          <button class="key-btn" onclick="pressKey('1')">1</button>
+          <button class="key-btn" onclick="pressKey('2')">2</button>
+          <button class="key-btn" onclick="pressKey('3')">3</button>
+          <button class="key-btn action" onclick="pressKey('-')">-</button>
+          <button class="key-btn action" onclick="pressKey('+')">+</button>
+          <button class="key-btn" onclick="pressKey('0')">0</button>
+          <button class="key-btn" onclick="pressKey('x')">x</button>
+          <button class="key-btn" onclick="pressKey('(')">(</button>
+          <button class="key-btn" onclick="pressKey(')')">)</button>
+          <button class="key-btn action" onclick="clearKey()">C</button>
+        </div>
+        <button class="btn-submit" onclick="submitKeypad()">VALIDER LA DÉMONSTRATION</button>
+      </div>
+
+      <!-- Rigorous Proof Feedback -->
+      <div class="proof-box" id="proof-box">
+        <div class="proof-title" id="proof-title"></div>
+        <div id="proof-body"></div>
+        <button class="btn-next" onclick="nextQuestion()">CONTINUER →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: GRIMOIRE LLG (FICHES MÉTHODE) -->
+  <section id="view-grimoire" class="view">
+    <div class="section-title">Grimoire de Rigueur — Exigences Jury LLG</div>
+    <div class="fiche-card">
+      <h3>1. Théorème de Thalès & Réciproque</h3>
+      <p><strong>Piège fatal :</strong> Oublier l'alignement ordonné des points dans la réciproque (configuration papillon vs triangle).</p>
+      <div class="formula">AM/AB = AN/AC = MN/BC (si (MN)//(BC))</div>
+      <ul>
+        <li>Toujours préciser les droites sécantes en un point.</li>
+        <li>Pour la réciproque : vérifier l'égalité des rapports ET l'ordre des points sur chaque droite.</li>
+      </ul>
+    </div>
+    <div class="fiche-card">
+      <h3>2. Homothéties de centre O et rapport k</h3>
+      <p>Une homothétie transforme une figure en une figure semblable :</p>
+      <div class="formula">Longueurs × |k|  |  Aires × k²  |  Volumes × |k|³</div>
+      <ul>
+        <li>Si <strong>k &lt; 0</strong> : inversion (demi-tour), O est entre le point et son image.</li>
+        <li>Conserve les angles, le parallélisme et les milieux.</li>
+      </ul>
+    </div>
+    <div class="fiche-card">
+      <h3>3. Fonctions (Généralités, Linéaires, Affines)</h3>
+      <div class="formula">f(x) = ax + b   |   a = (f(x₂) - f(x₁)) / (x₂ - x₁)</div>
+      <ul>
+        <li><strong>Image :</strong> calcul direct f(x) (unique).</li>
+        <li><strong>Antécédent :</strong> résolution de l'équation f(x) = y (0, 1 ou plusieurs).</li>
+      </ul>
+    </div>
+    <div class="fiche-card">
+      <h3>4. Trigonométrie dans le Triangle Rectangle</h3>
+      <div class="formula">cos²(α) + sin²(α) = 1   |   tan(α) = sin(α)/cos(α)</div>
+      <ul>
+        <li>Valeurs remarquables : cos(60°)=1/2, sin(60°)=√3/2, tan(45°)=1.</li>
+        <li>Toujours garder la valeur exacte jusqu'à la dernière ligne.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- VIEW 4: CAHIER D'ERREURS -->
+  <section id="view-errors" class="view">
+    <div class="section-title">Cahier d'Erreurs Stratégique</div>
+    <div id="errors-list"></div>
+  </section>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('home', this)">
+      <span class="nav-icon">🗺️</span>
+      <span>5 Jours</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('grimoire', this)">
+      <span class="nav-icon">📐</span>
+      <span>Grimoire</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('errors', this)">
+      <span class="nav-icon">🎯</span>
+      <span>Erreurs (<span id="err-count">0</span>)</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+// Web Audio Sound Synthesizer
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(freq, type, dur) {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + dur);
+}
+
+// Curriculum Data: 5 Days x 4 Blocks (30 min each = 2h/day)
+const CURRICULUM = [
+  {
+    day: 1,
+    title: "Thalès & Configurations Complexes",
+    time: "2h00 (4 × 30m)",
+    blocks: [
+      {
+        id: "d1b1", code: "B1", dur: "30m", boss: false, chapter: "THALÈS",
+        questions: [
+          {
+            diff: "NIVEAU LLG ★☆☆",
+            text: "Dans une configuration papillon de centre O, (AB)//(CD). On donne OA = 4, OC = 6 et AB = 5. Quelle est la longueur exacte de CD ?",
+            svg: `<svg width="220" height="110" viewBox="0 0 220 110"><line x1="20" y1="20" x2="200" y2="90" stroke="#06b6d4" stroke-width="2"/><line x1="20" y1="90" x2="200" y2="20" stroke="#06b6d4" stroke-width="2"/><line x1="20" y1="20" x2="20" y2="90" stroke="#f59e0b" stroke-width="2"/><line x1="200" y1="20" x2="200" y2="90" stroke="#f59e0b" stroke-width="2"/><text x="105" y="45" fill="#fff" font-size="11">O</text><text x="8" y="20" fill="#fcd34d" font-size="11">A</text><text x="8" y="95" fill="#fcd34d" font-size="11">B</text><text x="204" y="95" fill="#fcd34d" font-size="11">C</text><text x="204" y="20" fill="#fcd34d" font-size="11">D</text></svg>`,
+            type: "keypad",
+            answer: ["7.5", "15/2", "7,5"],
+            proof: "Les droites (AC) et (BD) sont sécantes en O et (AB)//(CD). D'après le théorème de Thalès : OA/OC = OB/OD = AB/CD. Soit 4/6 = 5/CD ⇒ CD = (5 × 6)/4 = 30/4 = 15/2 = 7,5."
+          },
+          {
+            diff: "NIVEAU LLG ★★☆",
+            text: "Soit ABC un triangle. M ∈ [AB] avec AM = x et MB = 3. N ∈ [AC] tel que (MN)//(BC), AN = 4 et NC = 6. Déterminer x.",
+            type: "keypad",
+            answer: ["2"],
+            proof: "D'après Thalès : AM/AB = AN/AC ⇒ x/(x+3) = 4/(4+6) = 4/10 = 2/5. Produit en croix : 5x = 2(x+3) ⇒ 5x = 2x + 6 ⇒ 3x = 6 ⇒ x = 2."
+          }
+        ]
+      },
+      {
+        id: "d1b2", code: "B2", dur: "30m", boss: false, chapter: "RÉCIPROQUE THALÈS",
+        questions: [
+          {
+            diff: "NIVEAU LLG ★★☆",
+            text: "Les droites (BM) et (CN) se coupent en A. On a AB = 6, AM = 9, AC = 8, AN = 12. Que peut-on conclure avec certitude ?",
+            type: "mcq",
+            options: [
+              "(BC) et (MN) sont parallèles dans tous les cas",
+              "(BC)//(MN) uniquement si A, B, M et A, C, N sont alignés dans le même ordre",
+              "(BC) et (MN) ne sont pas parallèles",
+              "Le triangle ABC est rectangle"
+            ],
+            correct: 1,
+            proof: "PIÈGE CLASSIQUE LLG : AB/AM = 6/9 = 2/3 et AC/AN = 8/12 = 2/3. L'égalité des rapports ne suffit pas : il faut impérativement vérifier l'ordre d'alignement des points (même côté de A ou configuration papillon des deux côtés)."
+          }
+        ]
+      },
+      {
+        id: "d1b3", code: "B3", dur: "30m", boss: false, chapter: "THALÈS & AIRES",
+        questions: [
+          {
+            diff: "NIVEAU LLG ★★★",
+            text: "Dans le triangle ABC, (MN)//(BC) avec AM/AB = 1/3. Si l'aire du triangle AMN vaut 5 cm², quelle est l'aire du trapèze MNCB ?",
+            type: "keypad",
+            answer: ["40"],
+            proof: "ABC est un agrandissement de AMN de rapport k = 3. Aire(ABC) = k² × Aire(AMN) = 9 × 5 = 45 cm². L'aire du trapèze MNCB vaut Aire(ABC) - Aire(AMN) = 45 - 5 = 40 cm²."
+          }
+        ]
+      },
+      {
+        id: "d1b4", code: "BOSS", dur: "30m", boss: true, chapter: "BOSS JOUR 1 • THALÈS",
+        questions: [
+          {
+            diff: "OLYMPIADE LLG ★★★",
+            text: "Dans un trapèze ABCD de bases [AB] et [CD] (AB = 6, CD = 10), les diagonales se coupent en O. Une parallèle aux bases passant par O coupe [AD] en E et [BC] en F. Calculer la longueur exacte EF.",
+            type: "keypad",
+            answer: ["7.5", "15/2", "7,5"],
+            proof: "Par Thalès dans OAB et OCD : OA/OC = AB/CD = 6/10 = 3/5, donc OA/AC = 3/8. Dans ADC avec (EO)//(DC) : EO/DC = AO/AC = 3/8 ⇒ EO = 30/8 = 15/4. Par symétrie OF = 15/4. Ainsi EF = 15/4 + 15/4 = 15/2 = 7,5 (moyenne harmonique de 6 et 10)."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    day: 2,
+    title: "Homothéties & Transformations",
+    time: "2h00 (4 × 30m)",
+    blocks: [
+      {
+        id: "d2b1", code: "B1", dur: "30m", boss: false, chapter: "HOMOTHÉTIE",
+        questions: [
+          {
+            diff: "NIVEAU LLG ★☆☆",
+            text: "Soit h l'homothétie de centre O et de rapport k = -2,5. Si OA = 4 cm et A' = h(A), quelle est la longueur AA' ?",
+            type: "keypad",
+            answer: ["14"],
+            proof: "Comme k = -2,5 < 0, O appartient au segment [AA']. OA' = |k| × OA = 2,5 × 4 = 10 cm. Donc AA' = AO + OA' = 4 + 10 = 14 cm."
+          }
+        ]
+      },
+      {
+        id: "d2b2", code: "B2", dur: "30m", boss: false, chapter: "RAPPORTS & VOLUMES",
+        questions: [
+          {
+            diff: "NIVEAU LLG ★★☆",
+            text: "Un cône de révolution est réduit par une homothétie de rapport k = -1/2. Par combien son volume est-il divisé ?",
+            type: "keypad",
+            answer: ["8"],
+            proof: "Dans une homothétie de rapport k, les volumes sont multipliés par |k|³ = |-1/2|³ = 1/8. Le volume est donc divisé par 8."
+          }
+        ]
+      },
+      {
+        id: "d2b3", code: "B3", dur: "30m", boss: false, chapter: "PROPRIÉTÉS",
+        questions: [
+          {
+            diff: "NIVEAU LLG ★★☆",
+            text: "L'image d'un cercle C(I ; R=6) par une homothétie de rapport k = -1/3 est :",
+            type: "mcq",
+            options: [
+              "Un cercle de rayon 2 et de centre I",
+              "Un cercle de rayon 2 dont le centre est l'image I' de I",
+              "Un cercle de rayon -2",
+              "Une ellipse de grand axe 6"
+            ],
+            correct: 1,
+            proof: "Une homothétie transforme un cercle de centre I et de rayon R en un cercle de centre I' = h(I) et de rayon R' = |k|×R = (1/3)×6 = 2."
+          }
+        ]
+      },
+      {
+        id: "d2b4", code: "BOSS", dur: "30m", boss: true, chapter: "BOSS JOUR 2 • HOMOTHÉTIE",
+        questions: [
+          {
+            diff: "OLYMPIADE LLG ★★★",
+            text: "Une pyramide a un volume de 108 cm³. Son image par une homothétie a un volume de 4 cm³. Sachant que l'orientation est inversée, quel est le rapport k ?",
+            type: "keypad",
+            answer: ["-1/3"],
+            proof: "|k|³ = V'/V = 4/108 = 1/27 ⇒ |k| = 1/3. Comme l'orientation est inversée, k < 0, d'où k = -1/3."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    day: 3,
+    title: "Fonctions : Analyse & Modélisation",
+    time: "2h00 (4 × 30m)",
+    blocks: [
+      {
+        id: "d3b1", code: "B1", dur: "30m", boss: false, chapter: "FONCTIONS AFFINES",
+        questions: [
+          {
+            diff: "NIVEAU LLG ★★☆",
+            text: "Soit f une fonction affine telle que f(2) = 7 et f(5) = -2. Calculer l'ordonnée à l'origine b de f(x) = ax + b.",
+            svg: `<svg width="210" height="100" viewBox="0 0 210 100"><line x1="20" y1="80" x2="190" y2="80" stroke="#475569"/><line x1="50" y1="10" x2="50" y2="95" stroke="#475569"/><line x1="35" y1="10" x2="165" y2="92" stroke="#f59e0b" stroke-width="2.5"/><circle cx="75" cy="35" r="3.5" fill="#06b6d4"/><circle cx="135" cy="73" r="3.5" fill="#06b6d4"/><text x="82" y="33" fill="#fff" font-size="10">(2 ; 7)</text><text x="142" y="70" fill="#fff" font-size="10">(5 ; -2)</text></svg>`,
+            type: "keypad",
+            answer: ["13"],
+            proof: "a = (f(5) - f(2)) / (5 - 2) = (-2 - 7) / 3 = -9/3 = -3. Puis f(2) = -3(2) + b = 7 ⇒ -6 + b = 7 ⇒ b = 13."
+          }
+        ]
+      },
+      {
+        id: "d3b2", code: "B2", dur: "30m", boss: false, chapter: "ANTÉCÉDENTS",
+        questions: [
+          {
+            diff: "NIVEAU LLG ★★☆",
+            text: "Soit g(x) = 2x² - 8. Combien le nombre 0 possède-t-il d'antécédents par g ?",
+            type: "keypad",
+            answer: ["2"],
+            proof: "g(x) = 0 ⇔ 2(x² - 4) = 0 ⇔ 2(x - 2)(x + 2) = 0. Il y a donc 2 antécédents distincts : x = 2 et x = -2."
+          }
+        ]
+      },
+      {
+        id: "d3b3", code: "B3", dur: "30m", boss: false, chapter: "PROPORTIONNALITÉ",
+        questions: [
+          {
+            diff: "NIVEAU LLG ★★☆",
+            text: "Une fonction linéaire h vérifie h(3) + h(7) = 25. Quelle est la valeur de h(2) ?",
+            type: "keypad",
+            answer: ["5"],
+            proof: "Par linéarité, h(3) + h(7) = h(3 + 7) = h(10) = 25. Le coefficient est a = 25/10 = 2,5. Donc h(2) = 2,5 × 2 = 5."
+          }
+        ]
+      },
+      {
+        id: "d3b4", code: "BOSS", dur: "30m", boss: true, chapter: "BOSS JOUR 3 • FONCTIONS",
+        questions: [
+          {
+            diff: "OLYMPIADE LLG ★★★",
+            text: "Soit f(x) = (x - 3)² - 16. Quelle est la somme des antécédents de 9 par f ?",
+            type: "keypad",
+            answer: ["6"],
+            proof: "(x - 3)² - 16 = 9 ⇔ (x - 3)² = 25 ⇔ x - 3 = 5 ou x - 3 = -5. Les antécédents sont x₁ = 8 et x₂ = -2. Leur somme vaut 8 + (-2) = 6 (axe de symétrie x = 3)."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    day: 4,
+    title: "Trigonométrie & Relations Exactes",
+    time: "2h00 (4 × 30m)",
+    blocks: [
+      {
+        id: "d4b1", code: "B1", dur: "30m", boss: false, chapter: "RELATIONS TRIGO",
+        questions: [
+          {
+            diff: "NIVEAU LLG ★★☆",
+            text: "Pour un angle aigu α, on donne cos(α) = 3/5. Calculer la valeur exacte de tan(α).",
+            type: "keypad",
+            answer: ["4/3"],
+            proof: "cos²(α) + sin²(α) = 1 ⇒ sin²(α) = 1 - 9/25 = 16/25. Comme α est aigu, sin(α) = 4/5. Ainsi tan(α) = sin(α)/cos(α) = (4/5)/(3/5) = 4/3."
+          }
+        ]
+      },
+      {
+        id: "d4b2", code: "B2", dur: "30m", boss: false, chapter: "VALEURS EXACTES",
+        questions: [
+          {
+            diff: "NIVEAU LLG ★★☆",
+            text: "Dans un triangle ABC rectangle en A, BC = 10 et l'angle ABC = 60°. Quelle est la longueur exacte de AC ?",
+            type: "keypad",
+            answer: ["5√3"],
+            proof: "sin(60°) = AC / BC ⇒ AC = 10 × sin(60°) = 10 × (√3 / 2) = 5√3."
+          }
+        ]
+      },
+      {
+        id: "d4b3", code: "B3", dur: "30m", boss: false, chapter: "SIMPLIFICATION",
+        questions: [
+          {
+            diff: "NIVEAU LLG ★★★",
+            text: "Simplifier l'expression exacte : (cos(x) + sin(x))² + (cos(x) - sin(x))²",
+            type: "keypad",
+            answer: ["2"],
+            proof: "= (cos²x + 2cos(x)sin(x) + sin²x) + (cos²x - 2cos(x)sin(x) + sin²x) = 2(cos²x + sin²x) = 2 × 1 = 2."
+          }
+        ]
+      },
+      {
+        id: "d4b4", code: "BOSS", dur: "30m", boss: true, chapter: "BOSS JOUR 4 • TRIGO",
+        questions: [
+          {
+            diff: "OLYMPIADE LLG ★★★",
+            text: "Dans un triangle rectangle, la tangente d'un angle aigu vaut 2. Quelle est la valeur exacte du carré de son cosinus : cos²(α) ?",
+            type: "keypad",
+            answer: ["1/5", "0.2", "0,2"],
+            proof: "On sait que 1 + tan²(α) = 1 / cos²(α). Avec tan(α) = 2 : 1 + 4 = 1 / cos²(α) ⇒ cos²(α) = 1/5."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    day: 5,
+    title: "Grand Chelem & Synthèse LLG",
+    time: "2h00 (4 × 30m)",
+    blocks: [
+      {
+        id: "d5b1", code: "B1", dur: "30m", boss: false, chapter: "SYNTHÈSE THALÈS & TRIGO",
+        questions: [
+          {
+            diff: "NIVEAU LLG ★★☆",
+            text: "Dans un triangle ABC rectangle en A, angle B = 30° et BC = 12. M est le milieu de [AB] et N le milieu de [BC]. Calculer la longueur exacte MN.",
+            type: "keypad",
+            answer: ["3"],
+            proof: "Dans ABC rectangle en A, sin(30°) = AC/BC ⇒ AC = 12 × (1/2) = 6. D'après le théorème des milieux (cas particulier de Thalès), MN = AC/2 = 6/2 = 3."
+          }
+        ]
+      },
+      {
+        id: "d5b2", code: "B2", dur: "30m", boss: false, chapter: "HOMOTHÉTIE & FONCTIONS",
+        questions: [
+          {
+            diff: "NIVEAU LLG ★★☆",
+            text: "On associe à un carré de côté x (en cm) l'aire A(x) de son image par une homothétie de rapport k = -3. Quelle est la valeur de A(2) ?",
+            type: "keypad",
+            answer: ["36"],
+            proof: "L'aire initiale est x² = 2² = 4 cm². L'homothétie de rapport k = -3 multiplie les surfaces par k² = (-3)² = 9. Ainsi A(2) = 9 × 4 = 36 cm²."
+          }
+        ]
+      },
+      {
+        id: "d5b3", code: "B3", dur: "30m", boss: false, chapter: "TRIGO & GÉOMÉTRIE",
+        questions: [
+          {
+            diff: "NIVEAU LLG ★★★",
+            text: "Un cône de révolution a pour génératrice g = 10 cm et un demi-angle au sommet de 30°. Quelle est l'aire exacte de sa base (en multiple de π, répondre sous la forme aπ) ?",
+            type: "keypad",
+            answer: ["25π"],
+            proof: "Le rayon R de la base vérifie sin(30°) = R / g ⇒ R = 10 × (1/2) = 5 cm. L'aire du disque de base vaut π × R² = 25π cm²."
+          }
+        ]
+      },
+      {
+        id: "d5b4", code: "BOSS", dur: "30m", boss: true, chapter: "BOSS FINAL • ADMISSION LLG",
+        questions: [
+          {
+            diff: "ÉPREUVE FINALE LLG ★★★",
+            text: "Soit ABC un triangle rectangle en A avec AB = 8 et AC = 6. H est le pied de la hauteur issue de A. Calculer la longueur exacte AH.",
+            type: "keypad",
+            answer: ["4.8", "24/5", "4,8"],
+            proof: "Par Pythagore, BC² = 8² + 6² = 100 ⇒ BC = 10. L'aire du triangle ABC s'écrit (AB × AC)/2 = (BC × AH)/2 ⇒ 8 × 6 = 10 × AH ⇒ AH = 48/10 = 24/5 = 4,8."
+          }
+        ]
+      }
+    ]
+  }
+];
+
+// State Persistence
+let state = JSON.parse(localStorage.getItem('llg2027_state_v2')) || {
+  xp: 0,
+  streak: 0,
+  completedBlocks: [],
+  errors: []
+};
+
+function saveState() {
+  localStorage.setItem('llg2027_state_v2', JSON.stringify(state));
+  updateHUD();
+}
+
+function updateHUD() {
+  document.getElementById('xp-val').textContent = state.xp;
+  document.getElementById('streak-val').textContent = state.streak;
+  document.getElementById('err-count').textContent = state.errors.length;
+
+  const totalBlocks = 20;
+  const doneCount = state.completedBlocks.length;
+  const pct = Math.round((doneCount / totalBlocks) * 100);
+  document.getElementById('global-pct').textContent = `${pct}% (${doneCount}/${totalBlocks} blocs)`;
+  document.getElementById('global-bar').style.width = `${pct}%`;
+
+  const ranks = ["Aspirant Quartier Latin", "Admissible Henri-IV", "Majorant Louis-le-Grand", "Légende Olympique LLG"];
+  const rankIdx = Math.min(3, Math.floor(doneCount / 5));
+  document.getElementById('rank-label').textContent = ranks[rankIdx];
+}
+
+function renderDays() {
+  const container = document.getElementById('days-container');
+  container.innerHTML = '';
+  CURRICULUM.forEach(d => {
+    const card = document.createElement('div');
+    card.className = 'day-card';
+    let blocksHTML = d.blocks.map(b => {
+      const isDone = state.completedBlocks.includes(b.id);
+      return `
+        <button class="block-btn ${b.boss ? 'boss' : ''} ${isDone ? 'done' : ''}" onclick="startBlock(${d.day}, '${b.id}')">
+          <span class="block-code">${isDone ? '✓ ' : ''}${b.code}</span>
+          <span class="block-dur">${b.dur}</span>
+        </button>
+      `;
+    }).join('');
+    card.innerHTML = `
+      <div class="day-header">
+        <div>
+          <div class="day-num">Jour ${d.day}</div>
+          <div class="day-name">${d.title}</div>
+        </div>
+        <span class="day-time">${d.time}</span>
+      </div>
+      <div class="blocks-grid">${blocksHTML}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// Arena Logic
+let currentBlock = null;
+let qIndex = 0;
+let userInput = '';
+let answered = false;
+
+function startBlock(dayNum, blockId) {
+  const dayObj = CURRICULUM.find(d => d.day === dayNum);
+  currentBlock = dayObj.blocks.find(b => b.id === blockId);
+  qIndex = 0;
+  switchView('arena');
+  loadQuestion();
+}
+
+function loadQuestion() {
+  answered = false;
+  userInput = '';
+  document.getElementById('math-screen').textContent = '';
+  document.getElementById('proof-box').style.display = 'none';
+
+  const q = currentBlock.questions[qIndex];
+  document.getElementById('arena-title').textContent = currentBlock.chapter;
+  document.getElementById('arena-step').textContent = `${qIndex + 1}/${currentBlock.questions.length}`;
+  const hpPct = Math.round(((currentBlock.questions.length - qIndex) / currentBlock.questions.length) * 100);
+  document.getElementById('boss-hp-fill').style.width = `${hpPct}%`;
+
+  document.getElementById('q-chapter').textContent = currentBlock.chapter;
+  document.getElementById('q-diff').textContent = q.diff;
+  document.getElementById('q-text').innerHTML = q.text;
+
+  const svgBox = document.getElementById('q-svg');
+  if (q.svg) {
+    svgBox.innerHTML = q.svg;
+    svgBox.style.display = 'flex';
+  } else {
+    svgBox.style.display = 'none';
+  }
+
+  const optContainer = document.getElementById('q-options');
+  const keypadWrap = document.getElementById('q-keypad-wrap');
+
+  if (q.type === 'mcq') {
+    keypadWrap.style.display = 'none';
+    optContainer.style.display = 'flex';
+    const letters = ['A', 'B', 'C', 'D'];
+    optContainer.innerHTML = q.options.map((opt, idx) => `
+      <button class="opt-btn" id="opt-${idx}" onclick="selectMCQ(${idx})">
+        <span class="opt-letter">${letters[idx]}</span>
+        <span>${opt}</span>
+      </button>
+    `).join('');
+  } else {
+    optContainer.style.display = 'none';
+    keypadWrap.style.display = 'flex';
+  }
+}
+
+function pressKey(k) {
+  if (answered) return;
+  userInput += k;
+  document.getElementById('math-screen').textContent = userInput;
+}
+function backspaceKey() {
+  if (answered) return;
+  userInput = userInput.slice(0, -1);
+  document.getElementById('math-screen').textContent = userInput;
+}
+function clearKey() {
+  if (answered) return;
+  userInput = '';
+  document.getElementById('math-screen').textContent = '';
+}
+
+function selectMCQ(idx) {
+  if (answered) return;
+  answered = true;
+  const q = currentBlock.questions[qIndex];
+  const isCorrect = idx === q.correct;
+  document.getElementById(`opt-${q.correct}`).classList.add('correct');
+  if (!isCorrect) document.getElementById(`opt-${idx}`).classList.add('wrong');
+  handleResult(isCorrect, q);
+}
+
+function submitKeypad() {
+  if (answered || !userInput.trim()) return;
+  answered = true;
+  const q = currentBlock.questions[qIndex];
+  const clean = userInput.replace(/\s+/g, '');
+  const isCorrect = q.answer.includes(clean);
+  handleResult(isCorrect, q);
+}
+
+function handleResult(isCorrect, q) {
+  const proofBox = document.getElementById('proof-box');
+  const proofTitle = document.getElementById('proof-title');
+  const proofBody = document.getElementById('proof-body');
+
+  if (isCorrect) {
+    playTone(587.33, 'triangle', 0.15);
+    setTimeout(() => playTone(880, 'triangle', 0.25), 120);
+    state.xp += currentBlock.boss ? 250 : 100;
+    state.streak += 1;
+    proofBox.classList.remove('wrong-mode');
+    proofTitle.innerHTML = "✅ DÉMONSTRATION VALIDÉE (+XP)";
+  } else {
+    playTone(180, 'sawtooth', 0.3);
+    state.streak = 0;
+    proofBox.classList.add('wrong-mode');
+    proofTitle.innerHTML = "❌ RIGUEUR INSUFFISANTE — ANALYSE DU JURY";
+    if (!state.errors.some(e => e.text === q.text)) {
+      state.errors.push({ chapter: currentBlock.chapter, text: q.text, proof: q.proof });
+    }
+  }
+  proofBody.textContent = q.proof;
+  proofBox.style.display = 'block';
+  saveState();
+}
+
+function nextQuestion() {
+  qIndex++;
+  if (qIndex < currentBlock.questions.length) {
+    loadQuestion();
+  } else {
+    if (!state.completedBlocks.includes(currentBlock.id)) {
+      state.completedBlocks.push(currentBlock.id);
+      saveState();
+    }
+    exitArena();
+  }
+}
+
+function exitArena() {
+  renderDays();
+  switchView('home');
+}
+
+function switchView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(`view-${name}`).classList.add('active');
+  if (name === 'errors') renderErrors();
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  btn.classList.add('active');
+  switchView(name);
+}
+
+function renderErrors() {
+  const list = document.getElementById('errors-list');
+  if (state.errors.length === 0) {
+    list.innerHTML = `<div class="fiche-card"><p>Aucune erreur enregistrée. Maintiens ce niveau d'exigence pour Louis-le-Grand !</p></div>`;
+    return;
+  }
+  list.innerHTML = state.errors.map(e => `
+    <div class="fiche-card" style="margin-bottom:10px;border-color:rgba(239,68,68,0.35)">
+      <div style="font-size:11px;color:var(--crimson);font-weight:800;margin-bottom:4px">${e.chapter}</div>
+      <p style="color:#fff;font-weight:600;margin-bottom:8px">${e.text}</p>
+      <div class="formula" style="border-color:var(--emerald)">${e.proof}</div>
+    </div>
+  `).join('');
+}
+
+// Init
+updateHUD();
+renderDays();
+</script>
+</body>
+</html>
